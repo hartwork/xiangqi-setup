@@ -3,6 +3,7 @@
 
 import argparse
 import inspect
+import math
 import os
 import sys
 import textwrap
@@ -71,6 +72,17 @@ def run(options):
 
     compose_svg(atoms_to_put, options)
     inform_license(options.board_theme_dir, options.piece_theme_dir, options.annotation_theme_dir)
+
+
+def _positive_finite_float(text):
+    message = "expected a positive finite number"
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(message) from None
+    if not math.isfinite(value) or value <= 0:
+        raise argparse.ArgumentTypeError(message)
+    return value
 
 
 def _theme_name(text):
@@ -192,7 +204,7 @@ def main():
         "--width-px",
         dest="width_pixel",
         metavar="PIXEL",
-        type=float,
+        type=_positive_finite_float,
         help=(
             "width of the output in pixels"
             f" (default: ~{_DEFAULT_WIDTH_PIXEL:.2f},"
@@ -204,14 +216,14 @@ def main():
         "--width-cm",
         dest="width_centimeter",
         metavar="CENTIMETER",
-        type=float,
+        type=_positive_finite_float,
         help=(f"width of the output in centimeters (default: {_DEFAULT_WIDTH_CM})"),
     )
     scaling_options.add_argument(
         "--dpi",
         dest="resolution_dpi",
         metavar="FLOAT",
-        type=float,
+        type=_positive_finite_float,
         default=_DEFAULT_RESOLUTION_DPI,
         help=("resolution of the output in dots per inch (default: %(default)s)"),
     )
